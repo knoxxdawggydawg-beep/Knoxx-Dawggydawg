@@ -1,0 +1,43 @@
+<script>
+(function () {
+  const getItems = () => Array.from(document.querySelectorAll(".menu-item, .nav-item, .option, [role='button']"));
+  let idx = 0;
+
+  function highlight(nextIdx) {
+    const items = getItems();
+    if (!items.length) return;
+    idx = ((nextIdx % items.length) + items.length) % items.length;
+    items.forEach((el, i) => {
+      el.classList.toggle("active-nav", i === idx);
+      if (i === idx) {
+        el.scrollIntoView({ block: "nearest" });
+      }
+    });
+  }
+
+  function step(dir) {
+    if (dir === "down" || dir === "right") highlight(idx + 1);
+    else if (dir === "up" || dir === "left") highlight(idx - 1);
+    else if (dir === "enter") {
+      const items = getItems();
+      if (items[idx]) items[idx].click();
+    }
+  }
+
+  window.addEventListener("message", (event) => {
+    const d = event.data || {};
+    const dir = d.direction || d.dir || d.key;
+    if (dir) step(String(dir).toLowerCase());
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); step("down"); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); step("up"); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); step("left"); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); step("right"); }
+    else if (e.key === "Enter") { e.preventDefault(); step("enter"); }
+  });
+
+  document.addEventListener("DOMContentLoaded", () => highlight(0));
+})();
+</script>
